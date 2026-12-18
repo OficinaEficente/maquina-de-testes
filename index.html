@@ -9,7 +9,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 
 <style>
   :root{
@@ -195,18 +194,9 @@
       <div class="inst">5x sem juros no cartão ou entrada + 4 parcelas no boleto (sujeito à aprovação de cadastro)</div>
     </div>
     <div class="availability" role="note"><strong>Sem pronta entrega</strong><span>Previsão de disponibilidade: 4 a 8 de janeiro de 2027.</span></div>
-    <form class="form-card" id="lead-form">
-      <div class="field">
-        <label for="nome">Nome</label>
-        <input type="text" id="nome" name="nome" placeholder="Seu nome" autocomplete="name" required>
-      </div>
-      <div class="field">
-        <label for="whatsapp">WhatsApp</label>
-        <input type="tel" id="whatsapp" name="whatsapp" placeholder="(00) 00000-0000" autocomplete="tel" required>
-      </div>
-      <button class="cta-btn" id="submit-btn" type="submit">Enviar meu interesse</button>
-      <div class="form-note">Após o envio, você poderá falar com nossa equipe pelo WhatsApp.</div>
-    </form>
+    <div class="form-card" id="atendeia-form">
+      <script src="https://atendeia.riodelaplatamkt.com.br/atendeia-form.js?v=20260925-4" data-form-key="4912d52c8831f30dad66431a6d77633bbfd4b001d76a0b7b" async></script>
+    </div>
   </section>
 
 </main>
@@ -218,65 +208,7 @@
 
 <div class="sticky-cta"><a class="cta-btn" href="#cadastro">Quero a máquina de teste</a></div>
 
-<script>
-const SUPABASE_URL = "https://acdskpcmcglfwhablhxg.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_mtVruW8I6oJ-TJHnKRbDOA_VDiNovR0";
 
-/* Tabela nova no Supabase (rode no SQL editor):
-
-  create table leads_maquina_teste (
-    id uuid primary key default gen_random_uuid(),
-    created_at timestamptz default now(),
-    nome text,
-    whatsapp text
-  );
-
-  alter table leads_maquina_teste enable row level security;
-
-  create policy "Permitir insercao publica maquina"
-    on leads_maquina_teste for insert
-    to anon
-    with check (true);
-
-*/
-
-let supabaseClient = null;
-try {
-  if (SUPABASE_URL.startsWith("http") && window.supabase) {
-    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  }
-} catch (e) { console.warn("Supabase não inicializado:", e); }
-
-const form = document.getElementById('lead-form');
-const btn = document.getElementById('submit-btn');
-form.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const nome = document.getElementById('nome').value.trim();
-  const whatsapp = document.getElementById('whatsapp').value.trim();
-  if (!nome || !whatsapp){
-    btn.textContent = "Preencha nome e WhatsApp";
-    setTimeout(()=>{ btn.textContent = "Enviar meu interesse"; }, 1800);
-    return;
-  }
-  if (btn.disabled) return;
-  btn.disabled = true;
-  btn.textContent = "Enviando...";
-  let saved = false;
-  if (supabaseClient){
-    try {
-      const { error } = await supabaseClient.from('leads_maquina_teste').insert([{ nome, whatsapp }]);
-      if (error) console.error('Erro ao salvar lead:', error);
-      else saved = true;
-    } catch(e){ console.error('Falha ao conectar no Supabase:', e); }
-  } else {
-    console.warn('Supabase não configurado — lead não foi salvo.');
-  }
-  try {
-    sessionStorage.setItem('maquina-teste-contato', JSON.stringify({ nome, saved }));
-  } catch(e) { /* O contato genérico continua disponível. */ }
-  window.location.assign('/obrigado');
-});
-</script>
 
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c91580230136482a952771d5d96258ec"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
