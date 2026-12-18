@@ -195,18 +195,18 @@
       <div class="inst">5x sem juros no cartão ou entrada + 4 parcelas no boleto (sujeito à aprovação de cadastro)</div>
     </div>
     <div class="availability" role="note"><strong>Sem pronta entrega</strong><span>Previsão de disponibilidade: 4 a 8 de janeiro de 2027.</span></div>
-    <div class="form-card">
+    <form class="form-card" id="lead-form">
       <div class="field">
         <label for="nome">Nome</label>
-        <input type="text" id="nome" placeholder="Seu nome" autocomplete="name">
+        <input type="text" id="nome" name="nome" placeholder="Seu nome" autocomplete="name" required>
       </div>
       <div class="field">
         <label for="whatsapp">WhatsApp</label>
-        <input type="tel" id="whatsapp" placeholder="(00) 00000-0000" autocomplete="tel">
+        <input type="tel" id="whatsapp" name="whatsapp" placeholder="(00) 00000-0000" autocomplete="tel" required>
       </div>
-      <button class="cta-btn" id="submit-btn">Falar com a equipe no WhatsApp</button>
-      <div class="form-note">Você será direcionado ao WhatsApp pra confirmar o pedido e a forma de pagamento.</div>
-    </div>
+      <button class="cta-btn" id="submit-btn" type="submit">Enviar meu interesse</button>
+      <div class="form-note">Após o envio, você poderá falar com nossa equipe pelo WhatsApp.</div>
+    </form>
   </section>
 
 </main>
@@ -247,33 +247,35 @@ try {
   }
 } catch (e) { console.warn("Supabase não inicializado:", e); }
 
-const WHATSAPP_NUMBER = "5511964078463";
-
+const form = document.getElementById('lead-form');
 const btn = document.getElementById('submit-btn');
-btn.onclick = async () => {
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
   const nome = document.getElementById('nome').value.trim();
   const whatsapp = document.getElementById('whatsapp').value.trim();
   if (!nome || !whatsapp){
     btn.textContent = "Preencha nome e WhatsApp";
-    setTimeout(()=>{ btn.textContent = "Falar com a equipe no WhatsApp"; }, 1800);
+    setTimeout(()=>{ btn.textContent = "Enviar meu interesse"; }, 1800);
     return;
   }
+  if (btn.disabled) return;
   btn.disabled = true;
   btn.textContent = "Enviando...";
-
+  let saved = false;
   if (supabaseClient){
     try {
       const { error } = await supabaseClient.from('leads_maquina_teste').insert([{ nome, whatsapp }]);
       if (error) console.error('Erro ao salvar lead:', error);
+      else saved = true;
     } catch(e){ console.error('Falha ao conectar no Supabase:', e); }
   } else {
-    console.warn('Supabase não configurado — lead não foi salvo:', { nome, whatsapp });
+    console.warn('Supabase não configurado — lead não foi salvo.');
   }
-
-  const msg = encodeURIComponent(`Olá! Meu nome é ${nome}. Tenho interesse na Máquina de Teste para Direção Hidráulica, novo modelo 2027 (linha leve e utilitários).`);
-  window.location.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
-};
-
+  try {
+    sessionStorage.setItem('maquina-teste-contato', JSON.stringify({ nome, saved }));
+  } catch(e) { /* O contato genérico continua disponível. */ }
+  window.location.assign('/obrigado');
+});
 </script>
 
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c91580230136482a952771d5d96258ec"}'></script><!-- End Cloudflare Web Analytics -->
